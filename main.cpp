@@ -1,9 +1,11 @@
 #include <iostream>
 #include <vector>
 
-using Matrix = std::vector<std::vector<int>>;
+template<typename T>
+using Matrix = std::vector<std::vector<T>>;
 
-Matrix matrix_multiply(const Matrix& A, const Matrix& B){
+template<typename T>
+Matrix<T> matrix_multiply(const Matrix<T>& A, const Matrix<T>& B){
     int rowsA = A.size();
     int colsA = A[0].size();
     int rowsB = B.size();
@@ -13,7 +15,7 @@ Matrix matrix_multiply(const Matrix& A, const Matrix& B){
         throw std::invalid_argument("Matrix dimensions incompatible for multiplication.");
     }
     
-    Matrix C(rowsA, std::vector<int>(colsB, 0));
+    Matrix<T> C(rowsA, std::vector<T>(colsB, 0));
 
     for (int i = 0; i < rowsA; ++i) {
         for (int j = 0; j < colsB; ++j) {
@@ -25,7 +27,8 @@ Matrix matrix_multiply(const Matrix& A, const Matrix& B){
     return C;
 }
 
-void printMatrix(const Matrix& M) {
+template<typename T>
+void printMatrix(const Matrix<T>& M) {
     for (const auto& row : M) {
         for (auto val : row) {
             std::cout << val << '\t';
@@ -36,11 +39,11 @@ void printMatrix(const Matrix& M) {
 
 
 int main() {
-    Matrix A = {{1, 2, 3}, {4, 5, 6}};
-    Matrix B = {{10, 11}, {20, 21}, {30, 31}};
+    Matrix<double> A = {{1.5, 2, 3}, {4, 5, 6}};
+    Matrix<double> B = {{10, 11}, {20, 21}, {30, 31}};
 
     try {
-        Matrix C = matrix_multiply(A, B);
+        Matrix<double> C = matrix_multiply(A, B);
         std::cout << "Result:\n";
         printMatrix(C);
     } catch (const std::exception& e) {
