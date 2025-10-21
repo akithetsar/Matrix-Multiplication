@@ -1,5 +1,6 @@
 #include <iostream>
 #include <vector>
+#include <future>
 
 template<typename T>
 using Matrix = std::vector<std::vector<T>>;
@@ -15,6 +16,7 @@ auto row_col_multiply(const std::vector<T1>& row, const Matrix<T2>& B, size_t co
 
     ResultType sum = ResultType{};
     for (size_t i = 0; i < row.size(); ++i) {
+
         sum += static_cast<ResultType>(row[i]) * static_cast<ResultType>(B[i][col_index]);
     }
 
@@ -35,14 +37,19 @@ auto matrix_multiply(const Matrix<T1>& A, const Matrix<T2>& B) {
     }
 
     Matrix<ResultType> C(rowsA, std::vector<ResultType>(colsB, ResultType{}));
-
+    std::vector<std::future<ResultType>> futures;
     for (int i = 0; i < rowsA; ++i) {
         for (int j = 0; j < colsB; ++j) {
-
-            C[i][j] = row_col_multiply(A[i], B, j);
+            futures.push_back(std::async(std::launch::async, row_col_multiply<T1, T2>, std::cref(A[i]), std::cref(B), j));
         }
     }
 
+     int idx = 0;
+     for (int i = 0; i < rowsA; ++i) {
+         for (int j = 0; j < colsB; ++j) {
+             C[i][j] = futures[idx++].get();
+         }
+     }
 
 
     return C;
