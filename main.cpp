@@ -4,8 +4,9 @@
 template<typename T>
 using Matrix = std::vector<std::vector<T>>;
 
-template<typename T>
-Matrix<T> matrix_multiply(const Matrix<T>& A, const Matrix<T>& B){
+template<typename T1, typename T2>
+auto matrix_multiply(const Matrix<T1>& A, const Matrix<T2>& B){
+    using ResultType = typename std::common_type<T1, T2>::type;
     int rowsA = A.size();
     int colsA = A[0].size();
     int rowsB = B.size();
@@ -15,12 +16,12 @@ Matrix<T> matrix_multiply(const Matrix<T>& A, const Matrix<T>& B){
         throw std::invalid_argument("Matrix dimensions incompatible for multiplication.");
     }
     
-    Matrix<T> C(rowsA, std::vector<T>(colsB, 0));
+    Matrix<ResultType> C(rowsA, std::vector<ResultType>(colsB, ResultType{}));
 
     for (int i = 0; i < rowsA; ++i) {
         for (int j = 0; j < colsB; ++j) {
             for (int k = 0; k < colsA; ++k) {
-                C[i][j] += A[i][k] * B[k][j];
+                C[i][j] += static_cast<ResultType>(A[i][k]) * static_cast<ResultType>(B[k][j]);
             }
         }
     }
@@ -39,16 +40,13 @@ void printMatrix(const Matrix<T>& M) {
 
 
 int main() {
-    Matrix<double> A = {{1.5, 2, 3}, {4, 5, 6}};
-    Matrix<double> B = {{10, 11}, {20, 21}, {30, 31}};
+    Matrix<int> A = {{1, 2, 3}, {4, 5, 6}};
+    Matrix<double> B = {{10.5, 11.5}, {20.5, 21.5}, {30.5, 31.5}};
 
-    try {
-        Matrix<double> C = matrix_multiply(A, B);
-        std::cout << "Result:\n";
-        printMatrix(C);
-    } catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << '\n';
-    }
+    auto C = matrix_multiply(A, B); // ResultType will be double
+    std::cout << "Mixed-type matrix result (int x double):\n";
+    printMatrix(C);
+
 
     return 0;
 }
